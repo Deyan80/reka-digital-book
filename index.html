@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:title" content="Реката — Философски есета">
+<meta property="og:description" content="Никога не влизаш два пъти в една и съща река. Тази книга се пише наново за всеки читател.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200&h=630&fit=crop">
+<meta property="og:type" content="website">
+<title>Реката — Философски есета</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --parchment: #f5f0e8;
+    --gold: #b8860b;
+    --gold-light: #d4a520;
+    --sepia: #8b6914;
+    --river: #2a4a5e;
+    --river-light: #4a7a9b;
+    --fog: rgba(245,240,232,0.85);
+    --shadow: rgba(26,18,8,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 18px; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* === RIVER CANVAS === */
+  #river-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+
+  /* === COVER === */
+  #cover {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  #cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #2a1f0a 0%, #0d0b08 100%);
+  }
+
+  #cover-river {
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+  }
+
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 2rem;
+    max-width: 700px;
+  }
+
+  .cover-ornament {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 2rem;
+    text-transform: uppercase;
+  }
+
+  .cover-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    color: var(--parchment);
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .cover-title span {
+    display: block;
+    font-size: 0.4em;
+    letter-spacing: 0.3em;
+    color: var(--gold-light);
+    font-weight: 400;
+    margin-top: 0.5rem;
+  }
+
+  .cover-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: rgba(245,240,232,0.6);
+    margin: 2.5rem 0;
+    line-height: 1.7;
+  }
+
+  .cover-heraclitus {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--gold);
+    opacity: 0.85;
+    letter-spacing: 0.02em;
+    border-top: 1px solid rgba(184,134,11,0.3);
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .cover-cta {
+    margin-top: 3rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: rgba(245,240,232,0.4);
+    animation: pulse-cta 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-cta {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.9; }
+  }
+
+  #cover.open {
+    animation: openBook 1.2s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+  }
+
+  @keyframes openBook {
+    0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+    40% { transform: perspective(1200px) rotateY(-5deg) scaleX(0.98); }
+    100% { transform: perspective(1200px) rotateY(-90deg) scaleX(0); opacity: 0; pointer-events: none; }
+  }
+
+  /* === MAIN LAYOUT === */
+  #main {
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  #main.visible { opacity: 1; }
+
+  /* === HEADER === */
+  .book-header {
+    text-align: center;
+    padding: 6rem 2rem 3rem;
+    position: relative;
+  }
+
+  .book-header::after {
+    content: '';
+    display: block;
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 3rem auto 0;
+  }
+
+  .book-header-ornament {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0.8;
+  }
+
+  .book-main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+  }
+
+  .book-epigraph {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--sepia);
+    max-width: 500px;
+    margin: 2rem auto 0;
+    line-height: 1.8;
+  }
+
+  /* === READER MARKER === */
+  #reader-marker {
+    text-align: center;
+    padding: 1.5rem 2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--sepia);
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+  }
+
+  /* === TABLE OF CONTENTS === */
+  .toc {
+    max-width: 680px;
+    margin: 3rem auto;
+    padding: 2.5rem 3rem;
+    background: rgba(255,255,255,0.4);
+    border: 1px solid rgba(184,134,11,0.2);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .toc::before {
+    content: '§';
+    position: absolute;
+    top: -0.8rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--parchment);
+    padding: 0 1rem;
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1.2rem;
+  }
+
+  .toc-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-align: center;
+    color: var(--sepia);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .toc-list {
+    list-style: none;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    cursor: pointer;
+    transition: color 0.3s;
+    border-bottom: 1px dotted rgba(184,134,11,0.2);
+  }
+
+  .toc-item:last-child { border-bottom: none; }
+
+  .toc-item:hover .toc-item-title { color: var(--gold); }
+
+  .toc-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold);
+    min-width: 1.5rem;
+  }
+
+  .toc-item-title {
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--ink);
+    transition: color 0.3s;
+    flex: 1;
+  }
+
+  .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted rgba(184,134,11,0.3);
+    margin: 0 0.5rem;
+    margin-bottom: 4px;
+  }
+
+  .toc-page {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--sepia);
+    opacity: 0.6;
+  }
+
+  /* === CHAPTERS === */
+  .chapters-wrapper {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  .chapter {
+    margin-bottom: 6rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .chapter.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .chapter-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(184,134,11,0.2);
+  }
+
+  .chapter-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .chapter-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    color: var(--ink);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+
+  .chapter-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--sepia);
+    margin-top: 0.8rem;
+  }
+
+  /* === TYPEWRITER TEXT === */
+  .essay-text {
+    line-height: 1.9;
+    font-size: 1rem;
+    color: var(--ink);
+    text-align: justify;
+  }
+
+  .essay-text p {
+    margin-bottom: 1.4em;
+    position: relative;
+  }
+
+  .essay-text p.dropcap::first-letter {
+    font-family: 'Cinzel', serif;
+    font-size: 3.5em;
+    float: left;
+    line-height: 0.75;
+    margin-right: 0.1em;
+    margin-top: 0.1em;
+    color: var(--gold);
+  }
+
+  .essay-text blockquote {
+    margin: 2rem 0;
+    padding: 1rem 2rem;
+    border-left: 3px solid var(--gold);
+    background: rgba(184,134,11,0.05);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--sepia);
+    line-height: 1.8;
+  }
+
+  .char {
+    opacity: 0;
+    animation: charReveal 0.03s ease forwards;
+  }
+
+  @keyframes charReveal {
+    to { opacity: 1; }
+  }
+
+  /* === DIVIDERS === */
+  .ornamental-divider {
+    text-align: center;
+    margin: 3rem 0;
+    color: var(--gold);
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+    opacity: 0.5;
+  }
+
+  /* === RIVER QUOTE INTERLUDE === */
+  .river-interlude {
+    text-align: center;
+    padding: 4rem 2rem;
+    margin: 3rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .river-interlude::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(42,74,94,0.06) 0%, rgba(42,74,94,0.12) 50%, rgba(42,74,94,0.06) 100%);
+  }
+
+  .river-quote {
+    position: relative;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    color: var(--river);
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+  }
+
+  .river-quote small {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--sepia);
+    margin-top: 1rem;
+    opacity: 0.7;
+  }
+
+  /* === FOOTER === */
+  .book-footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-top: 1px solid rgba(184,134,11,0.2);
+    margin-top: 3rem;
+  }
+
+  .book-footer p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--sepia);
+    opacity: 0.7;
+    line-height: 1.8;
+  }
+
+  /* === PROGRESS BAR === */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), var(--river-light));
+    z-index: 50;
+    transition: width 0.2s ease;
+    width: 0%;
+  }
+
+  /* === FLOAT NAV === */
+  #float-nav {
+    position: fixed;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  #float-nav.visible { opacity: 1; }
+
+  .nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.3;
+    cursor: pointer;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .nav-dot.active {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+
+  .nav-dot:hover { opacity: 0.8; }
+
+  /* === SCROLL HINT === */
+  .scroll-continue {
+    text-align: center;
+    padding: 1rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.5;
+    animation: float-hint 3s ease-in-out infinite;
+  }
+
+  @keyframes float-hint {
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50% { transform: translateY(5px); opacity: 0.8; }
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    .toc { padding: 1.5rem; }
+    .essay-text { font-size: 0.95rem; }
+    #float-nav { display: none; }
+    .chapters-wrapper { padding: 0 1.2rem 4rem; }
+  }
+
+  /* === TEXTURE OVERLAY === */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- River background canvas -->
+<canvas id="river-canvas"></canvas>
+
+<!-- Reading progress -->
+<div id="progress"></div>
+
+<!-- Floating chapter nav -->
+<div id="float-nav"></div>
+
+<!-- ==================== COVER ==================== -->
+<div id="cover" onclick="openBook()">
+  <canvas id="cover-river"></canvas>
+  <div class="cover-content">
+    <p class="cover-ornament">Философски есета</p>
+    <h1 class="cover-title">
+      Реката
+      <span>Текстове от течението</span>
+    </h1>
+    <p class="cover-subtitle">
+      Думи, написани веднъж.<br>
+      Прочетени за първи и последен път тъкмо сега,<br>
+      тъкмо от теб.
+    </p>
+    <p class="cover-heraclitus">
+      „Никога не можеш да влезеш два пъти в една и съща река —<br>
+      защото нито реката е същата, нито ти."
+      <br><small style="font-size:0.8em;opacity:0.7;letter-spacing:0.15em">— Хераклит</small>
+    </p>
+    <p class="cover-cta">ДОКОСНИ ЗА ДА ВЛЕЗЕШ</p>
+  </div>
+</div>
+
+<!-- ==================== MAIN ==================== -->
+<div id="main">
+
+  <header class="book-header">
+    <p class="book-header-ornament">Философска книга · Първо издание</p>
+    <h1 class="book-main-title">Реката</h1>
+    <p class="book-epigraph">
+      „Потопявайки се в едни и същи реки, в тях тичат<br>
+      различни и различни води."
+    </p>
+    <div id="reader-marker"></div>
+  </header>
+
+  <!-- Table of Contents -->
+  <nav class="toc" aria-label="Съдържание">
+    <p class="toc-title">Съдържание</p>
+    <ul class="toc-list" id="toc-list"></ul>
+  </nav>
+
+  <div class="chapters-wrapper" id="chapters-wrapper">
+    <!-- Chapters injected by JS -->
+  </div>
+
+  <footer class="book-footer">
+    <p>
+      Тази книга се е написала наново за теб.<br>
+      Следващият читател ще срещне същите думи — и различна река.
+    </p>
+    <p style="margin-top:1rem; font-size:0.8rem; letter-spacing:0.1em;">
+      ❧ &nbsp; Omnia flumina &nbsp; ❧
+    </p>
+  </footer>
+
+</div>
+
+<script>
+// ==================== DATA ====================
+const CHAPTERS = [
+  {
+    id: "philosophia",
+    num: "I",
+    title: "Философията като кръвно-мозъчна бариера",
+    tagline: "Между науката и богословието",
+    text: `Философията традиционно се разполага в междинно пространство – между емпиричната строгост на науката и откровенческата увереност на богословието. Тя не притежава лабораторията на първата, нито догматичния авторитет на второто. Нейната територия е критическото мислене, анализът на предпоставките, изясняването на понятията. Именно в това междинно положение се проявява нейната особена функция: тя не просто стои между две области, а регулира тяхното взаимодействие.
+
+Науката работи с измеримото и проверимото. Тя се интересува от причинност, закономерности, повторяемост. Богословието, напротив, се занимава със смисъла, с абсолютното, с трансцендентното. Когато науката навлиза в сферата на крайните въпроси – за произхода, за съзнанието, за моралния ред – тя неизбежно среща граници. Философията артикулира тези граници. Тя показва къде методологичният инструментариум на науката престава да бъде достатъчен и къде започва областта на метафизичното разсъждение.
+
+<blockquote>Подобно на кръвно-мозъчната бариера, която пропуска необходимото и спира потенциално вредното, философията пропуска рационалните аргументи към богословието, но задържа наивните, редукционистки или идеологически натоварени твърдения.</blockquote>
+
+Тя не допуска богословието да бъде сведено до митология, но също така не му позволява да се превърне в произволна спекулация. Чрез логически анализ, онтологични разграничения и епистемологична критика философията създава защитна зона около религиозното мислене.
+
+Исторически тази функция е видима. В класическата гръцка традиция метафизиката подготвя понятийната рамка, в която по-късно се развива християнската теология. Средновековната схоластика систематично използва аристотеловата логика, за да формулира и защити догматите. Дори в модерността, когато науката придобива автономия, философията продължава да поставя въпроса за основанията.
+
+Следователно философията стои между наука и богословие не като неутрален наблюдател, а като медиатор и регулатор. Тя очертава граници, превежда понятия, филтрира аргументи. Подобно на бариера, която защитава жизненоважен орган, тя предпазва сферата на вярата от редукционизъм и от хаос едновременно. Именно в това междинно, напрегнато пространство философията намира своята необходимост и своята историческа мисия.`
+  },
+  {
+    id: "meteoro",
+    num: "II",
+    title: "Метеорологията на средната възраст",
+    tagline: "За вятъра, нюансите и биографията на климата",
+    text: `На 45 години времето вече не е фон. То е събеседник.
+
+Метеорологичните условия не са се променили драматично – вятърът продължава да има същата физика, температурата се измерва със същите градуси, снегът и дъждът следват същите закони на кондензацията. И все пак, нещо в тяхната текстура се измества. Или по-точно – измества се в нас. Средната възраст е период, в който атмосферното става вътрешно, а вътрешното започва да чете външното с нова чувствителност.
+
+Вятърът е първият знак. На двадесет той беше приключение – фон за движение, за бързина, за устрем. Слабият вятър дори не се регистрираше. Той просто присъстваше. На четиридесет и пет обаче същият този вятър носи различна тежест. Вече не се измерва само в метри в секунда, а в последствия.
+
+<blockquote>Понякога не силните бури, а леките пориви нанасят поражения. Те чупят предимно тънките клони – онези крехки структури, които сме оставили неукрепени.</blockquote>
+
+Температурата също започва да говори по различен начин. Два градуса над нулата могат да се усещат като сурова зима – въздухът прорязва, снегът е плътен, тежък. Друг път при нула градуса има дъжд и усещането е почти меко, поносимо. Парадоксът е очевиден: обективната стойност не съвпада със субективния климат.
+
+Тук се проявява една по-дълбока истина: човек на средна възраст вече не живее в чисти числа. Той живее в контексти. Нулата не е просто нула – тя е сбор от натрупвания. Умората, паметта, отговорностите, загубите, придобивките – всичко това участва в усещането за студ или топлина.
+
+Средната възраст е своеобразна барометрична станция. Тялото и съзнанието стават по-чувствителни към атмосферното налягане – както буквално, така и метафорично. Тази чувствителност не е слабост. Тя е резултат от история. Само материал, който е бил подлаган на напрежение, може да започне да отчита фините промени.
+
+Метеорологията на средната възраст е наука за нюансите. Тя измерва не само градуси, а натрупана биография. Не само скорост на вятъра, а устойчивост на корените. И може би именно тогава започваме да разбираме, че истинският климат не е около нас, а в начина, по който преживяваме всяка промяна на въздуха.`
+  },
+  {
+    id: "ishim",
+    num: "III",
+    title: "Броеницата и екранът",
+    tagline: "Исихазмът и скролването",
+    text: `В старите манастири исихастите повтаряли молитвата като дъх: „Господи Иисусе Христе…" — и между думите прехвърляли зърно след зърно на броеницата. Черни, гладки камъчета, загряти от пръстите — ритъм, който събира разпиленото човешко внимание в една точка. Поглед надолу, към пъпа, към мястото, където дъхът и душата се докосват.
+
+Сега, векове по-късно, жестът е останал. Прегърбването е останало. Навеждането към себе си е останало. Само смисълът се е плъзнал встрани, сякаш старо мънисто, което се е откъснало от нишката.
+
+Днешният човек също има броеница. Но тя свети в синьо. И зърната ѝ се сменят сами — едно след друго, безкраен низ от образи, кратки изповеди, усмивки, танци, маски, фрагменти от чужди животи.
+
+<blockquote>Движението е същото — ритмично, повтарящо се, почти медитативно. Палецът се плъзга нагоре, още едно зърно, още едно видео, още един фрагмент от чужд живот. Въпросът е само дали броеницата ни има край.</blockquote>
+
+Физическото сходство е поразително. И двете практики включват наведена глава, затворена поза, изолация от непосредствената среда. И двете създават тактилен ритуал. И двете водят до променено състояние на съзнанието.
+
+Но посоките са диаметрално противоположни. Монахът брои молитвите си — 100 зърна, след което спира. Броеницата има край. Тя е инструмент за дисциплина, за съсредоточаване на вниманието върху едно-единствено. Исихастът търси вътрешна тишина, празнота от мисли, дълбочина. Всяко зърно го приближава към безмълвието.
+
+Скролващият обаче държи безкрайна броеница. Няма последно зърно. Алгоритъмът винаги предлага още. Вместо тишина — безкраен шум.
+
+И двете практики разкриват нещо фундаментално за човешката природа: нуждата ни да избягаме от тежестта на непосредственото присъствие. Дали търсим Бога или бягаме от скуката, жестът е един и същ — пръстите ни преместват зърна. Въпросът е само каква броеница ще държим.`
+  },
+  {
+    id: "journalist",
+    num: "IV",
+    title: "Журналистът като хамелеон",
+    tagline: "Преходното същество между гилдиите",
+    text: `Има професии, които се разгръщат в пределите на собствената си територия: лекарят е в болницата, полицаят — в районното, инкасаторът — по паркингите. Всеки носи своето униформено битие, своята ясно очертана роля, която принадлежи на конкретно място. И има една професия, която никога не стои на едно място — журналистът.
+
+Той е едновременно вътре и отвън във всички светове. Говори с лекарите на език, който не е негов, но го владее. Обяснява на полицаите случаи, които не са негова юрисдикция, но ги разбира. Стои до инкасаторите в зимната си грейка и прилича на тях, без да бъде.
+
+<blockquote>Журналистът е нещо като подвижна точка на пресичане — невидимо кръстовище на човешки съдби. Когато лекарят те пита дали си „колега", това е признание за близост, за доверие, за разбирането, че ти си човек, който вижда отвъд границите на професиите.</blockquote>
+
+Всяка гилдия живее в собствен свят — с език, правила, страхове и ритуали. Колко рядко един полицай влиза в болницата като част от работния си ден, или лекар — в районното управление. Между тези свързани, но изолирани светове стои журналистът — посредник, който за кратко става част от тях, за да може после да разговаря с останалите.
+
+Тази професия е лепилото на обществената тъкан. Не защото журналистът има власт. А защото има движение. И поглед, който припознава всеки човек като част от по-голям разказ.
+
+Журналистът не просто наблюдава и докладва — той активно свързва, превежда, медиира. Той е съединителната тъкан на социалния организъм, невидимата мрежа, която прави възможно обществото да функционира като цяло, а не като архипелаг от изолирани острови.
+
+Не е нужно да носиш униформа, за да изпълняваш обществена роля. Понякога е достатъчно да носиш поглед, който вижда. И сърце, което слуша.`
+  },
+  {
+    id: "silence",
+    num: "V",
+    title: "Мълчаливата жертва",
+    tagline: "Космически казус за кислород и правда",
+    text: `Сред множеството нравствени категории, които човечеството е изковало, съществува една особена форма на морално действие, която трудно се поддава на обяснение: мълчаливата жертва. Тя не търси признание, не проповядва ценност, не оставя завещание. Тя просто се случва — в тъмнината, без публика.
+
+Космическият кораб се носеше безпомощно. Петима души, кислородът намаляваше. На третия ден философът стана. Облече скафандъра, отвори шлюза и излезе в мълчанието. Не остави бележка. Знаеше, че истинската вяра не се нуждае от обяснение.
+
+<blockquote>Да умреш, за да спасиш другите, без да им натрапиш своето мъченичество — това е върховният акт на любовта. А може би беше и нещо друго: опит да надхитри страха. Защото страхът е първородният грях.</blockquote>
+
+Мълчаливата жертва е парадоксална. Тя изглежда ирационална за логиката, но дълбоко рационална за духа. Човек, който се жертва без обяснение, сякаш излиза извън езика — отвъд границата, където моралът вече не се изрича, а се бъде.
+
+В обичайния морален модел — от Аристотел до Кант — нравственото действие се нуждае от обосновка: мотив, принцип, закон. Мълчаливата жертва ги отхвърля. Тя е вяра без слово, постъпка без аргумент.
+
+На Земята такива казуси сякаш не могат да настъпят. Тук има въздух за всички — и все пак хората се задушават: в завист, в неразбиране, в излишни думи. Тук никой не отваря шлюзовете, но мнозина изчезват зад невидими врати.
+
+Мълчаливата жертва е форма на молитва без думи. Тя е най-дълбокият жест на доверие — не към човечеството, а към самия порядък на Вселената. Там, където думите свършват, етиката се превръща в молитва. И може би Бог мълчи не защото не чува, а защото разпознава себе си в това мълчание.`
+  },
+  {
+    id: "river",
+    num: "VI",
+    title: "Приливи и отливи на цивилизацията",
+    tagline: "Ритъмът на историческото дишане",
+    text: `Историята не върви нагоре по права линия. Тя диша. Разгърнете всяка карта на отминалите хилядолетия и ще видите едно и също: генерации, които пробиват небето с ума и волята си, после — тишина, пепел, забрава. После — бавното, несигурно изкачване на онези, които са наследили руините и трябва да се научат отново да ходят, преди да се опитат да летят.
+
+Александрийската библиотека не е просто сграда — тя е достъп. Хиляди свитъци, събрани от целия познат свят. После огънят дошъл. Или постепенното занемаряване. Средновековна Европа не е станала глупава. Тя е станала ограничена — принудена да работи с фрагменти, с преписи на преписи, с отломки от системи, чийто оригинален замисъл вече е бил неразбираем.
+
+<blockquote>Ограничението е имало своя парадоксална роля. Когато нямаш всичко, ставаш внимателен към малкото, което имаш. Ренесансът не е бил просто завръщане към античността — той е бил синтез между античното знание и вековете оцеляване без него.</blockquote>
+
+Навсякъде в историята се вижда същата структура. Шумер изобретява писмеността — после Месопотамия е залята от нашественици. Рим изгражда акведукти и правна система — после Западната империя пада. Маите конструират точен астрономически календар без телескоп — после цивилизацията им колапсира по причини, които не са напълно ясни.
+
+Приливът идва. Отливът го следва. После — бавното, невидимо напълване на морето отново. Но морето никога не се връща точно там, откъдето е тръгнало. Всеки нов прилив започва малко по-нагоре.
+
+Стоицизмът — философия, родена в период на имперска криза — учи нещо, което звучи почти като инструкция: различи какво зависи от теб и какво не. Какво можеш да пренесеш в себе си, когато платформата изчезне? Какво знание, какъв навик е твое независимо от абонамента?
+
+Цивилизациите, оцелели след руините, са имали нещо общо: те са предавали не само знания, а любов към знанието. Докато приливът трае — единственото умно нещо е да учиш. Защото отливът идва. Идва винаги. И когато дойде, остава само това, което си успял да направиш свое.`
+  },
+  {
+    id: "cowboy",
+    num: "VII",
+    title: "Прерията на духа",
+    tagline: "Двама странници по ръба на цивилизацията",
+    text: `В динамиката на историческите структури свободата се явява парадокс: тя е както вътрешно достояние, така и външен избор. Николай — човекът, наричан каубой от Димитровград — носи в себе си образа на дивия запад като символ на автономия.
+
+Избрал е да бъде цар на собствената си прерия, макар тя да е елипсата на градската улица, а не безкрайното пространство на Тексас или Ню Мексико. В изработените си кожени дрехи, велосипед-„кон" и банджо той конструира алтернатива на социално очакваното, отхвърляйки стандартните парадигми на модерността, която го заобикаля.
+
+<blockquote>Той не е номад във физическия смисъл — не обикаля света, не пътува през безкрайни равнини — но той е номад в интелектуален и духовен смисъл: избира да остане верен на вътрешния си глас в свят, който непрекъснато предлага компромиси под формата на удобства и социални роли.</blockquote>
+
+Свободата не е абсолютна. Тя е състояние на съзнанието, което се изгражда чрез отказ от удобства, които омаловажават индивидуалността, и чрез активна рефлексия върху ценности, които определят човешката същност.
+
+В срещата между каубоя и философския поглед се ражда диалог за границите на свобода и зависимост — за онези пространства на съзнанието, където човек е свободен да избере битие без да бъде роб на механичните структури на цивилизацията.
+
+Животът е експеримент за разширяване на вътрешния мир. И може би прерията наистина е навсякъде — в начина, по който избираш да вървиш по нея.`
+  },
+  {
+    id: "meeting",
+    num: "VIII",
+    title: "Случайни срещи",
+    tagline: "Онтология на декемврийската нощ",
+    text: `По нова улица в Димитровград, в ранната декемврийска нощ, вървяха двама мъже. Оскъдната светлина не позволяваше сигурност — само прилики. Фигурите им напомняха на поет и издател, и на бивш кмет от съседен град.
+
+В такива часове човек вижда не толкова хора, колкото възможности за хора. Декември настъпва рано. Нощта още не е нощ, но вече не е и ден. Именно тогава идентичностите започват да се размиват.
+
+<blockquote>Запитах се дали не е по-важно, че могат да бъдат тези хора, отколкото дали наистина са. Вероятността понякога носи повече истина от факта. Символите не изискват доказателства, а само условия.</blockquote>
+
+Полумракът е метафизично състояние, в което битието се разслоява на множество потенциални форми. Когато двете фигури се появяват в декемврийския здрач, те не са просто неразпознати; те съществуват в онтологична суспензия между актуалното и възможното.
+
+Може би най-дълбоката истина на този миг е, че несигурността не е дефект на познанието, а начин на битие. Че има моменти, когато реалността е хипотетична, когато светът съществува в модус на „може би". И в тези моменти ние сме най-близо до истинската природа на нещата.
+
+В крайна сметка няма значение дали бяха точно те. По-важно е, че можеха да бъдат. А понякога именно това можене е най-точното описание на действителността в ранната, още несигурна декемврийска нощ.`
+  },
+  {
+    id: "sense",
+    num: "IX",
+    title: "Степени на смисъла",
+    tagline: "От ден да мине до небето, което започва тук",
+    text: `Човешкият живот рядко се изживява като цялост. По-често той протича на степени — като движение от необходимото към смисленото, от инерцията към въпроса „защо".
+
+В най-ниската си форма животът е просто продължаване: от ден да мине, друг да дойде. Следват удоволствията, развлеченията, парите, успехът, признанието. Общото между тях е тяхната временност — те не издържат изпитанието на смъртта.
+
+По-високо стои грижата за другия — за близките, за децата. Тук смисълът вече не е затворен в „аз"-а. Но и той остава уязвим: какво се случва, когато другият си отиде? Творчеството — словото, текстът, жестът на оставяне на следа — изглежда обещава спасение от преходността. Но и то не успява напълно.
+
+<blockquote>Православната традиция учи нещо радикално: ако не „видиш небето" тук, на земята, не можеш да се надяваш да го достигнеш след смъртта. Небето не е географско място. То е състояние на битие, начин на съществуване, качество на връзката с Бога. То започва тук и сега.</blockquote>
+
+Вечният живот не е различен живот, а същият живот без тление и разпад. Ние не чакаме да умрем, за да започнем да живеем истински. Напротив — истинският живот започва сега, когато отворим сърцата си.
+
+Важно е да разберем, че низшите нива на смисъл не са фалшиви или лоши сами по себе си. Те са недостатъчни, когато се взимат изолирано, но стават истински и пълноценни, когато се осветят от висшия смисъл. Храната става евхаристия, човешката любов — икона на Божията любов, творчеството — сътрудничество с Твореца.
+
+Да живееш така означава не да „притежаваш рая", а да се учиш да бъдеш способен за него. А това обучение започва не след смъртта, а днес — в тишината на молитвата, в смирението на общността, в вниманието към Другия.`
+  }
+];
+
+// ==================== RIVER CANVAS ====================
+function initRiver(canvasId, dark) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [], t = 0;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+
+  function createParticle() {
+    return {
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: Math.random() * 0.4 + 0.1,
+      life: 0,
+      maxLife: Math.random() * 300 + 200,
+      r: Math.random() * 1.5 + 0.5
+    };
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 60; i++) {
+    const p = createParticle();
+    p.life = Math.floor(Math.random() * p.maxLife);
+    particles.push(p);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    t++;
+
+    // Flowing lines
+    if (t % 3 === 0 && particles.length < 120) particles.push(createParticle());
+
+    ctx.save();
+    particles.forEach((p, i) => {
+      p.x += p.vx + Math.sin(t * 0.005 + p.y * 0.01) * 0.3;
+      p.y += p.vy;
+      p.life++;
+
+      if (p.life > p.maxLife || p.y > h + 10) {
+        particles[i] = createParticle();
+        return;
+      }
+
+      const prog = p.life / p.maxLife;
+      const alpha = Math.sin(prog * Math.PI) * (dark ? 0.5 : 0.25);
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = dark
+        ? `rgba(100,160,200,${alpha})`
+        : `rgba(42,74,94,${alpha})`;
+      ctx.fill();
+    });
+
+    // Flowing curves
+    if (t % 80 === 0) {
+      const startX = Math.random() * w;
+      ctx.beginPath();
+      ctx.moveTo(startX, -10);
+      let cx = startX, cy = 0;
+      while (cy < h + 10) {
+        cx += Math.sin(cy * 0.02) * 20;
+        cy += 3;
+      }
+      ctx.strokeStyle = dark ? 'rgba(100,160,200,0.05)' : 'rgba(42,74,94,0.04)';
+      ctx.lineWidth = Math.random() * 2 + 0.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ==================== COVER ====================
+initRiver('cover-river', true);
+
+function openBook() {
+  const cover = document.getElementById('cover');
+  cover.classList.add('open');
+  setTimeout(() => {
+    cover.style.display = 'none';
+    const main = document.getElementById('main');
+    main.classList.add('visible');
+    initMainRiver();
+    buildTOC();
+    buildChapters();
+    startReveal();
+  }, 1200);
+}
+
+function initMainRiver() {
+  initRiver('river-canvas', false);
+}
+
+// ==================== READER MARKER ====================
+function setReaderMarker() {
+  const el = document.getElementById('reader-marker');
+  const now = new Date();
+  const options = { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' };
+  const dateStr = now.toLocaleDateString('bg-BG', options);
+  el.textContent = `Четено за пръв и единствен път: ${dateStr}`;
+}
+setReaderMarker();
+
+// ==================== TOC ====================
+function buildTOC() {
+  const list = document.getElementById('toc-list');
+  CHAPTERS.forEach((ch, i) => {
+    const li = document.createElement('li');
+    li.className = 'toc-item';
+    li.innerHTML = `
+      <span class="toc-num">${ch.num}</span>
+      <span class="toc-item-title">${ch.title}</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">${i + 1}</span>
+    `;
+    li.onclick = () => {
+      document.getElementById('ch-' + ch.id).scrollIntoView({ behavior:'smooth', block:'start' });
+    };
+    list.appendChild(li);
+  });
+}
+
+// ==================== BUILD CHAPTERS ====================
+function buildChapters() {
+  const wrapper = document.getElementById('chapters-wrapper');
+  const navEl = document.getElementById('float-nav');
+
+  CHAPTERS.forEach((ch, i) => {
+    // Chapter div
+    const div = document.createElement('div');
+    div.className = 'chapter';
+    div.id = 'ch-' + ch.id;
+    div.dataset.index = i;
+
+    // Parse text: split on double newline, handle blockquote tags
+    const paragraphs = ch.text.split('\n\n').filter(p => p.trim());
+
+    let bodyHTML = '';
+    paragraphs.forEach((p, pi) => {
+      const trimmed = p.trim();
+      if (trimmed.startsWith('<blockquote>')) {
+        bodyHTML += trimmed;
+      } else {
+        const cls = pi === 0 ? 'dropcap' : '';
+        bodyHTML += `<p class="${cls}">${trimmed}</p>`;
+      }
+    });
+
+    div.innerHTML = `
+      <header class="chapter-header">
+        <span class="chapter-num">Глава ${ch.num}</span>
+        <h2 class="chapter-title">${ch.title}</h2>
+        <p class="chapter-tagline">${ch.tagline}</p>
+      </header>
+      <div class="essay-text" id="text-${ch.id}">${bodyHTML}</div>
+      ${i < CHAPTERS.length - 1 ? `
+        <div class="river-interlude">
+          <p class="river-quote">
+            ❧<br><br>
+            <small>продължава</small>
+          </p>
+        </div>
+      ` : ''}
+    `;
+    wrapper.appendChild(div);
+
+    // Nav dot
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot';
+    dot.title = ch.title;
+    dot.onclick = () => div.scrollIntoView({ behavior:'smooth', block:'start' });
+    navEl.appendChild(dot);
+  });
+
+  navEl.classList.add('visible');
+}
+
+// ==================== TYPEWRITER REVEAL ====================
+function revealText(el, delay) {
+  const paragraphs = el.querySelectorAll('p, blockquote');
+  let totalDelay = delay || 0;
+
+  paragraphs.forEach(p => {
+    const originalText = p.innerHTML;
+    // Only process plain text nodes, not already-wrapped chars
+    if (p.querySelector('.char')) return;
+
+    const nodes = Array.from(p.childNodes);
+    p.innerHTML = '';
+
+    nodes.forEach(node => {
+      if (node.nodeType === 3) {
+        // Text node — wrap each char
+        const chars = [...node.textContent];
+        chars.forEach(char => {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = char;
+          span.style.animationDelay = totalDelay + 'ms';
+          p.appendChild(span);
+          totalDelay += char === ' ' ? 15 : 22;
+        });
+      } else {
+        // Element node (e.g. <em>, <strong>) — append as-is for now
+        const clone = node.cloneNode(true);
+        p.appendChild(clone);
+      }
+    });
+  });
+}
+
+// ==================== INTERSECTION OBSERVER ====================
+function startReveal() {
+  const chapters = document.querySelectorAll('.chapter');
+  const navDots = document.querySelectorAll('.nav-dot');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        el.classList.add('revealed');
+
+        // Typewriter
+        const idx = parseInt(el.dataset.index);
+        const textEl = el.querySelector('.essay-text');
+        if (textEl && !textEl.dataset.typed) {
+          textEl.dataset.typed = 'true';
+          setTimeout(() => revealText(textEl, 0), 300);
+        }
+
+        // Update nav dot
+        navDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  chapters.forEach(ch => observer.observe(ch));
+}
+
+// ==================== SCROLL PROGRESS ====================
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const total = document.body.scrollHeight - window.innerHeight;
+  const pct = total > 0 ? (scrolled / total) * 100 : 0;
+  document.getElementById('progress').style.width = pct + '%';
+});
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    const cover = document.getElementById('cover');
+    if (cover.style.display !== 'none' && !cover.classList.contains('open')) {
+      openBook();
+    }
+  }
+});
+</script>
+</body>
+</html>
